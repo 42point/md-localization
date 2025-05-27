@@ -84,5 +84,11 @@ def main():
                 print(f"📄 Перевод: {rel_path}")
                 process_file(src_path, out_path)
 
+console = logging.StreamHandler()
+console.setLevel(logging.INFO)
+formatter = logging.Formatter("%(asctime)s [%(levelname)s] %(message)s")
+console.setFormatter(formatter)
+logging.getLogger("").addHandler(console)
+
 if __name__ == "__main__":
     main()
