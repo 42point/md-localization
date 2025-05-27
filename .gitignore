@@ -1,6 +1,7 @@
-.env
+*.env
 *.log
 *.csv
 *.xlsx
 translated
 content
+*.txt
