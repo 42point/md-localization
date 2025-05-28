@@ -28,6 +28,9 @@ terms = df[df["eng"].isna() & df["lat"].isna()]["ru"].tolist()
 batch_size = 20
 batches = [terms[i:i + batch_size] for i in range(0, len(terms), batch_size)]
 
+# ===== Начальный батч для продолжения работы =====
+start_batch = 196  # ← с какого батча начинать (индексация с нуля)
+
 def build_prompt(terms):
     items = "\n".join(f"- {t}" for t in terms)
     return (
@@ -39,8 +42,8 @@ def build_prompt(terms):
 # Результаты
 results = []
 
-# Обработка батчей
-for idx, batch in enumerate(batches):
+# Обработка батчей (начиная с start_batch)
+for idx, batch in enumerate(batches[start_batch:], start=start_batch):
     prompt = build_prompt(batch)
     try:
         print(f"🔄 Перевод batch {idx + 1}/{len(batches)}...")
@@ -53,9 +56,11 @@ for idx, batch in enumerate(batches):
         print(text)
         lines = [line.strip() for line in text.split("\n") if "|" in line]
         for line in lines:
-            parts = [p.strip() for p in line.split("|")]
-            if len(parts) == 3:
-                results.append(parts)
+            parts = [p.strip() for p in line.split("|") if p.strip()]
+            # Пропуск заголовков и разделителей
+            if "русский" in line.lower() or "---" in line or len(parts) != 3:
+                continue
+            results.append(parts)
         time.sleep(2)  # защита от rate limit
     except Exception as e:
         print(f"❌ Ошибка batch {idx + 1}: {e}")
@@ -68,5 +73,5 @@ translated_df = pd.DataFrame(results, columns=["ru", "eng", "lat"])
 df_final = df.set_index("ru").combine_first(translated_df.set_index("ru")).reset_index()
 
 # Сохраняем
-df_final.to_excel("Анатомические Области — переведено.xlsx", index=False)
+df_final.to_excel("Анатомические Области — переведено2.xlsx", index=False)
 print("✅ Перевод завершён и сохранён в 'Анатомические Области — переведено.xlsx'")
